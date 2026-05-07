@@ -258,8 +258,7 @@
                     <div class="grid grid-cols-7 gap-2 mb-2 text-center text-sm font-bold text-slate-500">
                         <div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div>
                     </div>
-                    <div id="calendarGrid" class="grid grid-cols-7 gap-2">
-                        </div>
+                    <div id="calendarGrid" class="grid grid-cols-7 gap-2"></div>
                 </div>
 
                 <div class="card p-6 lg:w-1/3 flex flex-col h-full max-h-[800px]">
@@ -273,8 +272,7 @@
                         <span class="text-amber-500 font-bold">สีส้ม</span> = รอใบแจ้งหนี้
                     </p>
                     
-                    <div class="overflow-y-auto flex-1 pr-2" id="checklistContainer">
-                        </div>
+                    <div class="overflow-y-auto flex-1 pr-2" id="checklistContainer"></div>
                 </div>
             </div>
         </div>
@@ -282,8 +280,18 @@
         <div id="bill-data-view" class="view-section hidden">
             <div class="card p-6">
                 <div class="flex flex-wrap gap-4 mb-6">
-                    <div class="w-48 print-hide">
+                    <div class="w-40 print-hide">
                         <input type="month" id="filterMonth" class="w-full p-2 border border-slate-200 rounded-lg text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-400" onchange="renderBillTable()">
+                    </div>
+                    <div class="w-40 print-hide">
+                        <select id="filterProvider" class="w-full p-2 border border-slate-200 rounded-lg text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-400" onchange="renderBillTable()">
+                            <option value="">ทุกเครือข่าย</option>
+                        </select>
+                    </div>
+                    <div class="w-48 print-hide">
+                        <select id="filterBillCompany" class="w-full p-2 border border-slate-200 rounded-lg text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-400" onchange="renderBillTable()">
+                            <option value="">ทุกบริษัท</option>
+                        </select>
                     </div>
                     <div class="flex-1 min-w-[200px] relative print-hide">
                         <i class="fa-solid fa-search absolute left-3 top-3 text-slate-400"></i>
@@ -303,7 +311,7 @@
                         <thead class="border-b border-slate-200">
                             <tr>
                                 <th class="p-4">หมายเลขโทรศัพท์</th>
-                                <th class="p-4">ผู้ใช้</th>
+                                <th class="p-4">เครือข่าย</th> <th class="p-4">ผู้ใช้</th>
                                 <th class="p-4">Cost Center</th>
                                 <th class="p-4">เลขที่ใบแจ้งหนี้</th>
                                 <th class="p-4">วันที่ออกใบแจ้ง</th>
@@ -417,7 +425,15 @@
                         <label class="block text-xs font-bold text-slate-500 mb-1">หมายเลขโทรศัพท์ *</label>
                         <input type="text" id="formPhone" required pattern="[0-9]{10}" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none" placeholder="08XXXXXXXX">
                     </div>
-                    <div class="col-span-1 md:col-span-2">
+                    <div class="col-span-1 md:col-span-1">
+                        <label class="block text-xs font-bold text-slate-500 mb-1 flex justify-between items-center">
+                            <span>เครือข่าย</span>
+                            <button type="button" onclick="openProviderModal()" class="text-blue-500 hover:text-blue-700 hover:underline flex items-center gap-1 bg-blue-50 px-1 rounded transition"><i class="fa-solid fa-cog"></i> ตั้งค่า</button>
+                        </label>
+                        <select id="formProvider" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none">
+                            </select>
+                    </div>
+                    <div class="col-span-1 md:col-span-1">
                         <label class="block text-xs font-bold text-slate-500 mb-1">ชื่อผู้ใช้</label>
                         <input type="text" id="formUser" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none" placeholder="ชื่อ-นามสกุล">
                     </div>
@@ -452,6 +468,22 @@
                     <button type="submit" class="btn-gradient-green px-6 py-2 rounded shadow hover:shadow-lg"><i class="fa-solid fa-save mr-1"></i> บันทึกข้อมูล</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <div id="providerModal" class="fixed inset-0 bg-slate-900 bg-opacity-50 hidden z-[60] flex items-center justify-center backdrop-blur-sm print-hide">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6 transform transition-all scale-100">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="text-lg font-bold text-slate-800">จัดการค่ายมือถือ</h3>
+                <button onclick="closeModal('providerModal')" class="text-slate-400 hover:text-red-500"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="flex gap-2 mb-4">
+                <input type="text" id="newProviderInput" placeholder="พิมพ์ชื่อค่ายมือถือ..." class="flex-1 p-2 border border-slate-300 rounded focus:ring-2 focus:ring-blue-400 outline-none text-sm">
+                <button type="button" onclick="addProvider()" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition shadow"><i class="fa-solid fa-plus"></i> เพิ่ม</button>
+            </div>
+            <p class="text-[10px] text-slate-400 mb-2">รายชื่อค่ายมือถือปัจจุบัน:</p>
+            <ul id="providerList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                </ul>
         </div>
     </div>
 
@@ -513,7 +545,6 @@
         // ==========================================
         Chart.register(ChartDataLabels);
 
-        // ใส่ข้อมูลเบอร์โทรศัพท์ (phone) เข้าไปในโครงสร้างเริ่มต้น
         const ccStarterData = [
             {"id":"11029249","prefix":"นาย","name":"ทศพร","surname":"ทองเอก","office":"สำนักงานควบคุมการหมักส่า","code":"xx241000","company":"ธนภักดี จำกัด", "phone": "0818750585"},
             {"id":"11000198","prefix":"นางสาว","name":"ลินญา","surname":"ศรีลังกร","office":"สำนักงานควบคุมการปรุงสุรา","code":"xx243000","company":"ธนภักดี จำกัด", "phone": "0630818187"},
@@ -525,15 +556,16 @@
         ];
 
         const billStarterData = [
-            { id: 101, phone: "0818750585", invoice: "W-IN-14-6903-0009977", invDate: "2026-03-18", dueDate: "2026-04-29", cycleStart: "2026-02-16", cycleEnd: "2026-03-15", amount: 1611.42, user: "คุณทศพร ทองเอก" },
-            { id: 102, phone: "0630818187", invoice: "W-IN-14-6903-0011082", invDate: "2026-03-18", dueDate: "2026-04-29", cycleStart: "2026-02-16", cycleEnd: "2026-03-15", amount: 160.50, user: "คุณลินญา" },
-            { id: 103, phone: "0632343512", invoice: "W-IN-14-6903-0011082", invDate: "2026-03-18", dueDate: "2026-04-29", cycleStart: "2026-02-16", cycleEnd: "2026-03-15", amount: 797.31, user: "" },
-            { id: 104, phone: "0818363993", invoice: "W-IN-14-6903-0011082", invDate: "2026-03-18", dueDate: "2026-04-29", cycleStart: "2026-02-16", cycleEnd: "2026-03-15", amount: 4533.59, user: "ฝ่ายวิศวกรรมโยธา" },
-            { id: 105, phone: "0915763374", invoice: "", invDate: "", dueDate: "2026-04-29", cycleStart: "2026-03-16", cycleEnd: "2026-04-15", amount: 779.60, user: "พนักงานใหม่ (รอเอกสาร)" }
+            { id: 101, phone: "0818750585", provider: "True", invoice: "W-IN-14-6903-0009977", invDate: "2026-03-18", dueDate: "2026-04-29", cycleStart: "2026-02-16", cycleEnd: "2026-03-15", amount: 1611.42, user: "คุณทศพร ทองเอก" },
+            { id: 102, phone: "0630818187", provider: "Ais", invoice: "W-IN-14-6903-0011082", invDate: "2026-03-18", dueDate: "2026-04-29", cycleStart: "2026-02-16", cycleEnd: "2026-03-15", amount: 160.50, user: "คุณลินญา" },
+            { id: 103, phone: "0632343512", provider: "NT", invoice: "W-IN-14-6903-0011082", invDate: "2026-03-18", dueDate: "2026-04-29", cycleStart: "2026-02-16", cycleEnd: "2026-03-15", amount: 797.31, user: "" },
+            { id: 104, phone: "0818363993", provider: "Ais", invoice: "W-IN-14-6903-0011082", invDate: "2026-03-18", dueDate: "2026-04-29", cycleStart: "2026-02-16", cycleEnd: "2026-03-15", amount: 4533.59, user: "ฝ่ายวิศวกรรมโยธา" },
+            { id: 105, phone: "0915763374", provider: "True", invoice: "", invDate: "", dueDate: "2026-04-29", cycleStart: "2026-03-16", cycleEnd: "2026-04-15", amount: 779.60, user: "พนักงานใหม่ (รอเอกสาร)" }
         ];
 
         let appData = [];
         let bills = [];
+        let networkProviders = ["True", "Ais", "NT"]; // Default Providers
         
         let activeFilters = { office: null, company: null };
         let chartMain = null;
@@ -555,15 +587,24 @@
             const storedCC = localStorage.getItem('costCenterData_v9');
             appData = storedCC ? JSON.parse(storedCC) : [...ccStarterData];
             
-            const storedBills = localStorage.getItem('mobileBills_v2');
+            const storedBills = localStorage.getItem('mobileBills_v3');
             bills = storedBills ? JSON.parse(storedBills) : [...billStarterData];
+
+            const storedProviders = localStorage.getItem('networkProviders_v1');
+            if (storedProviders) {
+                networkProviders = JSON.parse(storedProviders);
+            }
             
             saveAllDataToLocal(false);
         }
 
         function saveAllDataToLocal(refresh = true) {
             localStorage.setItem('costCenterData_v9', JSON.stringify(appData));
-            localStorage.setItem('mobileBills_v2', JSON.stringify(bills));
+            localStorage.setItem('mobileBills_v3', JSON.stringify(bills));
+            localStorage.setItem('networkProviders_v1', JSON.stringify(networkProviders));
+            
+            renderProviderDropdowns();
+
             if (refresh) {
                 populateCompanyDropdown();
                 updateUI();
@@ -577,21 +618,83 @@
         }
 
         // ==========================================
-        // NEW: AUTO FILL FUNCTION
+        // PROVIDER MANAGEMENT
+        // ==========================================
+        function renderProviderDropdowns() {
+            const formProv = document.getElementById('formProvider');
+            const filterProv = document.getElementById('filterProvider');
+            
+            if(!formProv || !filterProv) return;
+
+            const currFormVal = formProv.value;
+            const currFilterVal = filterProv.value;
+
+            formProv.innerHTML = '<option value="">ไม่ระบุ</option>';
+            filterProv.innerHTML = '<option value="">ทุกเครือข่าย</option>';
+
+            networkProviders.forEach(p => {
+                formProv.innerHTML += `<option value="${p}">${p}</option>`;
+                filterProv.innerHTML += `<option value="${p}">${p}</option>`;
+            });
+
+            if (networkProviders.includes(currFormVal)) formProv.value = currFormVal;
+            if (networkProviders.includes(currFilterVal)) filterProv.value = currFilterVal;
+        }
+
+        function openProviderModal() {
+            renderProviderList();
+            document.getElementById('providerModal').classList.remove('hidden');
+        }
+
+        function renderProviderList() {
+            const list = document.getElementById('providerList');
+            list.innerHTML = '';
+            networkProviders.forEach((p, idx) => {
+                list.innerHTML += `
+                    <li class="flex justify-between items-center bg-slate-50 p-2 rounded border border-slate-200">
+                        <span class="text-sm font-medium text-slate-700">${p}</span>
+                        <button type="button" onclick="deleteProvider(${idx})" class="text-red-400 hover:text-red-600 px-2 rounded hover:bg-red-50 transition"><i class="fa-solid fa-trash"></i></button>
+                    </li>
+                `;
+            });
+        }
+
+        function addProvider() {
+            const input = document.getElementById('newProviderInput');
+            const val = input.value.trim();
+            if (val && !networkProviders.includes(val)) {
+                networkProviders.push(val);
+                input.value = '';
+                saveAllDataToLocal(true);
+                renderProviderList();
+            } else if (networkProviders.includes(val)) {
+                Swal.fire({ icon: 'error', title: 'ข้อมูลซ้ำ', text: 'ค่ายมือถือนี้มีในระบบแล้ว', timer: 1500, showConfirmButton: false });
+            }
+        }
+
+        function deleteProvider(idx) {
+            Swal.fire({ title: 'ลบค่ายมือถือนี้?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444' }).then((res) => {
+                if (res.isConfirmed) {
+                    networkProviders.splice(idx, 1);
+                    saveAllDataToLocal(true);
+                    renderProviderList();
+                }
+            });
+        }
+
+
+        // ==========================================
+        // AUTO FILL FUNCTION
         // ==========================================
         function autoFillFromCC() {
             const val = document.getElementById('formSearchCode').value.trim();
-            // เริ่มค้นหาเมื่อพิมพ์ 3 ตัวอักษรขึ้นไป
             if (val.length < 3) return;
             
-            // ค้นหาทั้งรหัส CC และ รหัสพนักงาน (เพื่อให้ยืดหยุ่นในการหาคน)
             const emp = appData.find(e => e.code === val || e.id === val);
             
             if (emp) {
                 document.getElementById('formUser').value = `${emp.name} ${emp.surname}`;
-                if (emp.phone) {
-                    document.getElementById('formPhone').value = emp.phone;
-                }
+                if (emp.phone) document.getElementById('formPhone').value = emp.phone;
             }
         }
 
@@ -767,13 +870,23 @@
         // ==========================================
 
         function populateCompanyDropdown() {
-            const select = document.getElementById('filterCompany');
-            const currentVal = select.value;
             const companies = [...new Set(appData.map(item => item.company))].filter(c => c).sort();
             
-            select.innerHTML = '<option value="">ทั้งหมด (บริษัท)</option>';
-            companies.forEach(comp => { select.innerHTML += `<option value="${comp}">${comp}</option>`; });
-            select.value = currentVal;
+            const selectCC = document.getElementById('filterCompany');
+            if(selectCC) {
+                const currentVal = selectCC.value;
+                selectCC.innerHTML = '<option value="">ทั้งหมด (บริษัท)</option>';
+                companies.forEach(comp => { selectCC.innerHTML += `<option value="${comp}">${comp}</option>`; });
+                selectCC.value = currentVal;
+            }
+
+            const selectBillComp = document.getElementById('filterBillCompany');
+            if(selectBillComp) {
+                const currentBillVal = selectBillComp.value;
+                selectBillComp.innerHTML = '<option value="">ทุกบริษัท</option>';
+                companies.forEach(comp => { selectBillComp.innerHTML += `<option value="${comp}">${comp}</option>`; });
+                selectBillComp.value = currentBillVal;
+            }
         }
 
         function resetFilters() {
@@ -864,7 +977,7 @@
                 prefix: document.getElementById('inp_prefix').value,
                 name: document.getElementById('inp_name').value, 
                 surname: document.getElementById('inp_surname').value,
-                phone: document.getElementById('inp_phone').value, // Save phone
+                phone: document.getElementById('inp_phone').value,
                 office: document.getElementById('inp_office').value || 'ไม่ระบุ', 
                 code: document.getElementById('inp_code').value,
                 company: document.getElementById('inp_company').value
@@ -904,18 +1017,27 @@
         function renderBillTable() {
             const searchTxt = document.getElementById('searchUser').value.toLowerCase();
             const filterMo = document.getElementById('filterMonth').value;
+            const filterProv = document.getElementById('filterProvider').value;
+            const filterBillComp = document.getElementById('filterBillCompany').value;
 
             let filteredBills = bills.filter(b => {
-                // Link primary by phone number
-                let linkedEmp = appData.find(e => e.phone === b.phone);
+                let linkedEmp = appData.find(e => e.phone && e.phone === b.phone);
+                if (!linkedEmp && b.user) {
+                    linkedEmp = appData.find(e => b.user.replace('คุณ', '').trim() === e.name);
+                }
+                
                 let empName = linkedEmp ? `${linkedEmp.name} ${linkedEmp.surname}`.toLowerCase() : '';
+                let empCompany = linkedEmp ? linkedEmp.company : '';
                 
                 const matchSearch = b.phone.includes(searchTxt) || 
                                     (b.user && b.user.toLowerCase().includes(searchTxt)) || 
                                     empName.includes(searchTxt);
                                     
                 const matchMonth = filterMo ? (b.cycleEnd && b.cycleEnd.startsWith(filterMo)) : true;
-                return matchSearch && matchMonth;
+                const matchProv = filterProv ? (b.provider === filterProv) : true;
+                const matchComp = filterBillComp ? (empCompany === filterBillComp) : true;
+                
+                return matchSearch && matchMonth && matchProv && matchComp;
             });
 
             filteredBills.sort((a,b) => new Date(b.cycleEnd) - new Date(a.cycleEnd));
@@ -927,10 +1049,7 @@
                 let ccCode = '-';
                 let company = '';
 
-                // หาข้อมูลพนักงานจาก "เบอร์มือถือ" เป็นหลัก เพื่อความเสถียรสุด
                 let linkedEmp = appData.find(e => e.phone && e.phone === b.phone);
-                
-                // Fallback หาจากชื่อ
                 if (!linkedEmp && b.user) {
                     linkedEmp = appData.find(e => b.user.replace('คุณ', '').trim() === e.name);
                 }
@@ -946,11 +1065,20 @@
                 const invDisplay = b.invoice ? `<span class="font-mono text-xs">${b.invoice}</span>` : `<span class="bg-amber-100 text-amber-700 text-xs px-2 py-1 rounded border border-amber-200 print-hide"><i class="fa-solid fa-clock mr-1"></i>รอเอกสาร</span><span class="hidden" style="display:none;" id="print-wait">รอเอกสาร</span>`;
                 const dateDisplay = (b.cycleStart && b.cycleEnd) ? `<span class="text-xs text-slate-500">${formatDate(b.cycleStart)} - ${formatDate(b.cycleEnd)}</span>` : '-';
                 
+                // NEW: Provider Display
+                let provColor = 'text-slate-500 bg-slate-100';
+                if(b.provider === 'True') provColor = 'text-red-700 bg-red-100 border-red-200';
+                else if(b.provider === 'Ais') provColor = 'text-green-700 bg-green-100 border-green-200';
+                else if(b.provider === 'NT') provColor = 'text-yellow-700 bg-yellow-100 border-yellow-200';
+                
+                const provDisplay = b.provider ? `<span class="px-2 py-1 rounded text-xs border font-semibold ${provColor}">${b.provider}</span>` : '<span class="text-slate-300">-</span>';
+
                 tbody.innerHTML += `
                     <tr class="border-b border-slate-100">
                         <td class="p-4 font-mono font-bold text-slate-700">
                             <a href="#" onclick="viewBillHistory('${b.phone}')" class="text-blue-600 hover:underline"><i class="fa-solid fa-history mr-1 text-slate-400 print-hide"></i>${b.phone}</a>
                         </td>
+                        <td class="p-4">${provDisplay}</td>
                         <td class="p-4">${userDisplay}</td>
                         <td class="p-4">${ccDisplay}</td>
                         <td class="p-4">${invDisplay}</td>
@@ -972,6 +1100,7 @@
             const newBill = {
                 id: id ? parseInt(id) : Date.now(),
                 phone: document.getElementById('formPhone').value, 
+                provider: document.getElementById('formProvider').value,
                 user: document.getElementById('formUser').value,
                 invoice: document.getElementById('formInvoice').value, 
                 invDate: document.getElementById('formInvDate').value,
@@ -1136,7 +1265,7 @@
         }
 
         function backupAllData() {
-            const systemData = { costCenter: appData, billing: bills, exportedAt: new Date().toISOString() };
+            const systemData = { costCenter: appData, billing: bills, providers: networkProviders, exportedAt: new Date().toISOString() };
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(systemData));
             const dl = document.createElement('a');
             dl.setAttribute("href", dataStr);
@@ -1181,8 +1310,10 @@
                         if (json.costCenter && json.billing) {
                             Swal.fire({ title: 'System Restore', text: "ยืนยันการคืนค่าข้อมูลทั้งระบบ Cost Center และ Billing?", icon: 'warning', showCancelButton: true }).then((res) => {
                                 if(res.isConfirmed) {
-                                    appData = json.costCenter; bills = json.billing;
-                                    saveAllDataToLocal(true); Swal.fire('สำเร็จ', 'กู้คืนข้อมูลทั้ง 2 ระบบสำเร็จ', 'success');
+                                    appData = json.costCenter; 
+                                    bills = json.billing;
+                                    if(json.providers) networkProviders = json.providers;
+                                    saveAllDataToLocal(true); Swal.fire('สำเร็จ', 'กู้คืนข้อมูลทั้งระบบสำเร็จ', 'success');
                                 }
                             });
                         } else if (Array.isArray(json)) {
@@ -1202,6 +1333,7 @@
             document.getElementById('billModalTitle').innerText = "บันทึกบิลค่าโทรศัพท์"; 
             document.getElementById('billEditId').value = ""; 
             document.getElementById('formSearchCode').value = ""; 
+            document.getElementById('formProvider').value = "";
             document.getElementById('billEntryModal').classList.remove('hidden'); 
         }
         
@@ -1221,11 +1353,11 @@
             const bill = bills.find(b => b.id === id); if(!bill) return;
             document.getElementById('billEditId').value = bill.id; 
             
-            // หา Cost Center พนักงานมาเติมในช่องค้นหากลับให้ดู
             const emp = appData.find(e => e.phone === bill.phone);
             document.getElementById('formSearchCode').value = emp ? (emp.code || emp.id) : '';
             
             document.getElementById('formPhone').value = bill.phone; 
+            document.getElementById('formProvider').value = bill.provider || ''; 
             document.getElementById('formUser').value = bill.user;
             document.getElementById('formInvoice').value = bill.invoice; 
             document.getElementById('formInvDate').value = bill.invDate; 
